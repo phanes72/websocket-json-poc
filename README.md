@@ -281,7 +281,7 @@ browser connection before connecting another client.
 If the connection is closed or becomes unresponsive,
 refresh the browser page and establish a new connection.
 
-### Verification
+### Verification with FF
 
 Successfully demonstrated:
 
@@ -295,6 +295,45 @@ Successfully demonstrated:
 
 This demonstrates interoperability between independent
 WebSocket implementations using the standard protocol.
+
+## Test with curl
+
+Start the WebSocket server and ensure no other client
+is connected.
+
+Check whether curl supports WebSockets:
+
+```sh
+curl --version
+```
+
+Look for `ws` and `wss` in the supported protocols.
+
+Establish a WebSocket connection:
+
+```sh
+curl -v -N --max-time 5 ws://127.0.0.1:18765/
+```
+
+A successful WebSocket handshake will look like this:
+
+```text
+< HTTP/1.1 101 Switching Protocols
+< Upgrade: websocket
+< Connection: Upgrade
+< Sec-WebSocket-Accept: ...
+
+* [WS] Received 101, switch to WebSocket
+```
+
+A timeout after receiving the HTTP 101 response is
+expected because the command is limited to five seconds.
+
+Successfully verified using curl 8.14.1.
+
+This test verifies WebSocket connectivity and the
+HTTP Upgrade handshake. It does not verify JSON
+message transmission.
 
 ## Integration with existing application (Phase 2)
 
