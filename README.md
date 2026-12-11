@@ -57,6 +57,8 @@ diff -u websocket-client/message.json websocket-server/received.json
 
 No output means the files match. The last message overwrites the output file.
 
+
+
 ## Change the port or paths
 
 Server arguments: `[port] [output-file]`.
@@ -84,6 +86,110 @@ javac --release 17 -d websocket-client/target/classes websocket-client/src/main/
 ```
 
 Then run as above. This distinguishes Maven plugin availability from Java/API availability.
+
+## Run in Eclipse
+
+### Import the project
+
+1. Open Eclipse.
+2. Select File > Import.
+3. Select Maven > Existing Maven Projects.
+4. Browse to the repository root.
+5. Select all three Maven projects.
+6. Click Finish.
+
+Ensure both Java modules use JavaSE-17.
+
+### Server Run Configuration
+
+Select Run > Run Configurations.
+
+Create a new Java Application configuration.
+
+| Setting | Value |
+|---|---|
+| Name | WebSocket Server |
+| Project | websocket-server |
+| Main class | com.example.websocket.server.WebSocketServer |
+| Program arguments | 18765 received.json |
+| VM arguments | None |
+| JRE | JavaSE-17 |
+| Working directory | websocket-server project directory |
+
+Under the Arguments tab, use the default project working
+directory or specify:
+
+`${workspace_loc:websocket-server}`
+
+Under the Common tab, save the configuration as a local file.
+
+Click Apply and then Run.
+
+Expected console output:
+
+```text
+Listening on /127.0.0.1:18765
+```
+
+Leave the server running.
+
+### Client Run Configuration
+
+Create another Java Application configuration.
+
+| Setting | Value |
+|---|---|
+| Name | WebSocket Client |
+| Project | websocket-client |
+| Main class | com.example.websocket.client.WebSocketClient |
+| Program arguments | ws://127.0.0.1:18765 message.json |
+| VM arguments | None |
+| JRE | JavaSE-17 |
+| Working directory | websocket-client project directory |
+
+Under the Arguments tab, use the default project working
+directory or specify:
+
+`${workspace_loc:websocket-client}`
+
+Under the Common tab, save the configuration as a local file.
+
+Click Apply and then Run.
+
+Expected console output:
+
+```text
+Connected to ws://127.0.0.1:18765
+JSON round trip verified (172 bytes)
+WebSocket closed normally: 1000
+```
+
+The number of bytes depends on the contents of message.json.
+
+Refresh the websocket-server project (F5) to see the
+generated received.json file.
+
+### Running and Debugging
+
+Always launch the server before launching the client.
+
+The server remains running after the client disconnects,
+allowing additional sequential client executions.
+
+Use the Console selection dropdown to switch between the
+server and client consoles.
+
+Use Debug Configurations to launch either application
+with the debugger attached.
+
+Stop the server using the red Terminate button in the
+Eclipse Console.
+
+If the server reports "Address already in use", check
+whether another server instance is already running.
+
+The generated received.json file, Maven build artifacts,
+and Eclipse metadata are excluded from Git.
 
 ## Integration with existing application (Phase 2)
 
