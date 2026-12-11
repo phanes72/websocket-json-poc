@@ -1,6 +1,6 @@
 # WebSocket JSON POC
 
-A standalone technical spike to prove that JSON can be exchanged over WebSockets. 
+A standalone technical spike to prove that JSON can be exchanged over WebSockets.
 
 ## Layout
 
@@ -8,7 +8,7 @@ A standalone technical spike to prove that JSON can be exchanged over WebSockets
 - `websocket-client`: independent Maven JAR; standard JDK `java.net.http.WebSocket` client.
 - Root `pom.xml`: optional build aggregator, not a parent POM.
 
-In Eclipse import via **File > Import > Maven > Existing Maven Projects**, choose this directory, and use a Java 17 JDK. Eclipse generates workspace metadata; it is intentionally not committed.
+In Eclipse import via **File > Import > Maven > Existing Maven Projects**, choose this directory, and use a Java 17 JDK. 
 
 ## Build with Maven
 
@@ -190,6 +190,111 @@ whether another server instance is already running.
 
 The generated received.json file, Maven build artifacts,
 and Eclipse metadata are excluded from Git.
+
+## Test with a Web Browser
+
+The Java WebSocket server can also communicate with a
+browser using its native JavaScript WebSocket API.
+
+No additional libraries, browser extensions, or changes
+to the Java server are required.
+
+### Start the server
+
+Start the WebSocket server from Eclipse or the terminal.
+
+Expected server output:
+
+```text
+Listening on /127.0.0.1:18765
+```
+
+Do not start the Java client while testing with a browser.
+
+### Open Firefox Developer Tools
+
+1. Open Firefox.
+2. In FF open a tab and type `about:blank`.
+3. Press F12 to open Developer Tools. (If that doesn't work try Ctrl+Shift+I or Ctrl+Shift+K) (You can also try the hamburger -> More tools -> Web Developer Tools)
+4. Select the Console tab.
+
+If Firefox prevents pasting into the console, manually
+type the following JavaScript commands.
+
+### Establish a WebSocket connection
+
+```javascript
+var socket = new WebSocket("ws://127.0.0.1:18765");
+```
+
+Register a callback to display incoming messages:
+
+```javascript
+socket.onmessage = e => console.log(e.data);
+```
+
+Verify the connection state:
+
+```javascript
+socket.readyState
+```
+
+Possible connection states:
+
+- `0` - CONNECTING
+- `1` - OPEN
+- `2` - CLOSING
+- `3` - CLOSED
+
+Wait until the connection state returns `1` before
+sending a message.
+
+Create only one WebSocket connection at a time.
+
+### Send JSON to the server
+
+```javascript
+socket.send('{"message":"Hello from Firefox!"}');
+```
+
+Expected response in the browser console:
+
+```json
+{"message":"Hello from Firefox!"}
+```
+
+The server echoes the JSON and writes its contents
+to `received.json`.
+
+Refresh the websocket-server project in Eclipse (F5)
+and open received.json to verify the contents.
+
+### Close the connection
+
+```javascript
+socket.close(1000);
+```
+
+The server supports one client at a time. Close the
+browser connection before connecting another client.
+
+If the connection is closed or becomes unresponsive,
+refresh the browser page and establish a new connection.
+
+### Verification
+
+Successfully demonstrated:
+
+- Native browser WebSocket connectivity.
+- Browser-to-Java JSON transmission.
+- Java-to-browser JSON transmission.
+- Server-side JSON file creation.
+- Interoperability between Java and JavaScript.
+- Zero third-party dependencies.
+- No modifications to the Java server.
+
+This demonstrates interoperability between independent
+WebSocket implementations using the standard protocol.
 
 ## Integration with existing application (Phase 2)
 
