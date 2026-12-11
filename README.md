@@ -8,7 +8,7 @@ A standalone technical spike to prove that JSON can be exchanged over WebSockets
 - `websocket-client`: independent Maven JAR; standard JDK `java.net.http.WebSocket` client.
 - Root `pom.xml`: optional build aggregator, not a parent POM.
 
-In eclipse import via **File > Import > Maven > Existing Maven Projects**, choose this directory, and use a Java 17 JDK. Eclipse generates workspace metadata; it is intentionally not committed.
+In Eclipse import via **File > Import > Maven > Existing Maven Projects**, choose this directory, and use a Java 17 JDK. Eclipse generates workspace metadata; it is intentionally not committed.
 
 ## Build with Maven
 
