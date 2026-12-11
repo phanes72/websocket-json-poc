@@ -216,7 +216,7 @@ The callback runs on the server worker thread; hand off to the appropriate host 
 - Handles upgrade handshake, masked client frames, unmasked server frames, extended lengths, fragmented text, ping/pong and ordinary peer-initiated close. Does not implement the entire RFC, e.g. full close payload validation or extension negotiation.
 - No authentication, TLS, origin validation, concurrency, or production-grade denial-of-service protection. Use only synthetic data in a controlled local test. Browser pages can potentially connect to loopback, so don't leave this server running unnecessarily. Server stop closes sockets rather than initiating a graceful WebSocket close; a blocking callback must return on its own.
 - No automatic reconnection; client sends one file per connection and waits for echo before closing.
-- Verified with `javac --release 17` on OpenJDK 21 and actual localhost round trips (8, 211, and 80,016 bytes, including Unicode), byte comparisons and normal close code 1000. Maven and a Java 17 runtime were unavailable in the test environment; verify `mvn clean install` and runtime execution on the target machine.
+
 
 ## GitHub
 
