@@ -2,5 +2,5 @@
   "messageId": 1,
   "source": "websocket-client",
   "type": "DEMO",
-  "payload": "Hello from OpenJDK 17! This JSON is transmitted over an actual WebSocket connection."
+  "payload": "Hello from the websocket client! This JSON is transmitted over an actual WebSocket connection."
 }
