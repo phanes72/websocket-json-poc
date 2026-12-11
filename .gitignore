@@ -1,0 +1,17 @@
+# Maven build artifacts
+target/
+*.class
+
+# Generated WebSocket output
+received.json
+
+# Eclipse configuration
+.project
+.classpath
+.settings/
+.metadata/
+
+# Temporary files
+*.log
+*.swp
+*~
