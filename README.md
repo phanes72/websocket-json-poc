@@ -2,6 +2,42 @@
 
 A standalone technical spike to prove that JSON can be exchanged over WebSockets.
 
+## Quick reference for compatibility testing
+
+- Java 17 JDK; run `java -version` and `mvn -version` to confirm the runtime and Maven JDK.
+- Default endpoint: `ws://127.0.0.1:18765/` (loopback only).
+- Server program arguments: `18765 received.json`.
+- Client program arguments: `ws://127.0.0.1:18765/ message.json`.
+- Use the server module directory as the server working directory, and the client module directory as the client working directory.
+- Run `mvn clean install` from the repository root; start the server first. For a server-only build, use `mvn -f websocket-server/pom.xml clean install`.
+- After editing or rebuilding the server, terminate the old JVM and relaunch it. Maven does not restart running applications.
+- If a connection fails, run `ss -ltnp | grep 18765`. A connection refusal usually means no listener or the wrong port. HTTP 404 during the upgrade suggests an incorrect endpoint or missing mapping. HTTP 101 confirms the upgrade only.
+
+### Independent server module in a host application
+
+1. Verify the host's runtime JDK, approved dependencies, and available ports before importing source. For a host using Maven, inspect its dependency tree if the dependency plugin is available:
+
+   ```sh
+   mvn dependency:tree -Dincludes='org.eclipse.jetty*:*'
+   ```
+
+2. Initially build and run only `websocket-server` independently. Test it locally using Firefox or the Java client, with synthetic data. No client module is needed inside the host.
+3. If embedding is approved, add `websocket-server` to the host aggregator's `<modules>` if appropriate. Keep its POM independent (no host `<parent>`). Add the dependency below to the consuming module, not to the aggregator merely to aggregate it.
+
+   ```xml
+   <dependency>
+       <groupId>com.example.websocket</groupId>
+       <artifactId>websocket-server</artifactId>
+       <version>1.0-SNAPSHOT</version>
+   </dependency>
+   ```
+
+4. Use the server's `start()` and `stop()` methods in the host lifecycle; retain the server reference and hand received messages to the host using the callback. The standalone `main()` is for local tests, not a required host entry point.
+5. Check the resolved runtime classpath and any RPM packaging rules. Aggregation alone does not put the JAR or its dependencies on the host runtime classpath. Include only the selected implementation; these POCs share Java class names and are alternatives, not modules to load together.
+6. Complete security and integration review before deployment; this loopback-only POC lacks TLS, authentication and origin validation. Keep employer-specific details and real data out of the public repository.
+
+The hand-written server has no third-party Java dependencies, but implements only a subset of the WebSocket protocol. It is a feasibility fallback, not a production WebSocket stack.
+
 ## Layout
 
 - `websocket-server`: independent Maven JAR; hand-written localhost-only WebSocket server.
@@ -335,7 +371,7 @@ This test verifies WebSocket connectivity and the
 HTTP Upgrade handshake. It does not verify JSON
 message transmission.
 
-## Integration with existing application (Phase 2)
+## Integration with existing application
 
 The client remains external; the server is embedded as an independent JAR or Maven module (aggregation without inheritance). Example integration with the actual server API:
 
@@ -361,6 +397,23 @@ The callback runs on the server worker thread; hand off to the appropriate host 
 - No authentication, TLS, origin validation, concurrency, or production-grade denial-of-service protection. Use only synthetic data in a controlled local test. Browser pages can potentially connect to loopback, so don't leave this server running unnecessarily. Server stop closes sockets rather than initiating a graceful WebSocket close; a blocking callback must return on its own.
 - No automatic reconnection; client sends one file per connection and waits for echo before closing.
 
+
+## Verification status
+
+Local Java 17 proof-of-concept testing completed on 2026-12-11.
+
+| Check | Result |
+|---|---|
+| Root `mvn clean install` | Passed |
+| Server startup on loopback | Passed |
+| JDK client connection and JSON echo verification | Passed |
+| Normal client close (1000) | Passed |
+| Firefox JSON round trip | Passed |
+| curl HTTP 101 upgrade (handshake only) | Passed |
+| Host integration, workplace dependencies and packaging | Not yet verified |
+| TLS, authentication and production security | Not implemented / not verified |
+
+These are manual local test results, not automated regression tests. Repeat the build and the server/client tests in the approved target environment. Use `diff -u websocket-client/message.json websocket-server/received.json` from the repository root after a Java client test to check the output file. The file is overwritten by subsequent messages. Stop the server after testing.
 
 ## GitHub
 
